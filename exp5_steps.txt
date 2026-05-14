@@ -1,0 +1,112 @@
+# DHCP Server Configuration on Cisco Router using Cisco Packet Tracer
+
+## Aim
+To configure a DHCP server on a Cisco router using Cisco Packet Tracer and automatically assign IP addresses to client devices.
+
+## Devices Required
+- 1 Router: 2911
+- 2 Switches: 2960-24TT
+- 4 End Devices: PCs/Laptop
+- Copper Straight-Through cables
+
+## Network Topology
+- Router connected to two switches.
+- Each switch connected to two end devices.
+- Router acts as DHCP server for both networks.
+
+## IP Addressing Scheme
+
+| Network | Router Interface | Gateway IP | Subnet Mask |
+|---|---|---|---|
+| LAN 1 | GigabitEthernet0/0 | 192.168.1.1 | 255.255.255.0 |
+| LAN 2 | GigabitEthernet0/1 | 192.168.2.1 | 255.255.255.0 |
+
+## Step 1: Create the Topology
+1. Open Cisco Packet Tracer.
+2. Add one 2911 router.
+3. Add two 2960 switches.
+4. Add PCs/laptop as client devices.
+5. Connect devices using Copper Straight-Through cable:
+   - Router G0/0 to Switch0
+   - Router G0/1 to Switch1
+   - PCs/Laptop to switches
+
+## Step 2: Configure Router Interfaces
+Click Router → CLI and enter the following commands:
+
+enable
+configure terminal
+
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+## Step 3: Configure DHCP Server on Router
+
+ip dhcp excluded-address 192.168.1.1
+ip dhcp excluded-address 192.168.2.1
+
+ip dhcp pool LAN1
+network 192.168.1.0 255.255.255.0
+default-router 192.168.1.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool LAN2
+network 192.168.2.0 255.255.255.0
+default-router 192.168.2.1
+dns-server 8.8.8.8
+exit
+
+## Step 4: Save the Configuration
+
+end
+write memory
+
+## Step 5: Configure Client Devices for DHCP
+For each PC/Laptop:
+
+1. Click on the device.
+2. Go to Desktop.
+3. Open IP Configuration.
+4. Select DHCP.
+5. The device should automatically receive:
+   - IP Address
+   - Subnet Mask
+   - Default Gateway
+   - DNS Server
+
+## Step 6: Verify DHCP Configuration
+
+On router CLI, use:
+
+show ip dhcp binding
+
+This command displays the IP addresses assigned to client devices.
+
+## Step 7: Test Connectivity
+
+Open Command Prompt on any PC and ping another device.
+
+Example:
+
+ping 192.168.2.3
+
+If replies are received, the configuration is successful.
+
+## Expected Output
+
+Reply from 192.168.2.3: bytes=32 time<1ms TTL=127
+Reply from 192.168.2.3: bytes=32 time<1ms TTL=127
+Reply from 192.168.2.3: bytes=32 time<1ms TTL=127
+
+Note: First ping may show "Request timed out" due to ARP resolution. This is normal.
+
+## Result
+DHCP server was successfully configured on the Cisco router. Client devices received IP addresses automatically and communication between devices was successful.

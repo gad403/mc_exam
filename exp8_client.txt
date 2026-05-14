@@ -1,0 +1,19 @@
+import socket
+
+HOST = '127.0.0.1'   # Server IP address
+PORT = 12345         # Same port as server
+
+client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client_socket.connect((HOST, PORT))
+
+while True:
+    message = input("Enter message for server: ")
+    client_socket.send(message.encode())
+
+    if message.lower() == 'bye':
+        break
+
+    data = client_socket.recv(1024)
+    print("Server says:", data.decode())
+
+client_socket.close()

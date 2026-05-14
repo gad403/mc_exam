@@ -1,0 +1,62 @@
+import numpy as np
+
+# CDMA Code Sequences
+c1 = np.array([1, 1, 1, 1])
+c2 = np.array([1, -1, 1, -1])
+c3 = np.array([1, 1, -1, -1])
+c4 = np.array([1, -1, -1, 1])
+
+print("CDMA Encoding and Decoding")
+print("--------------------------")
+
+# Taking input data bits from user
+print("Enter data bits as 1 or -1")
+
+d1 = int(input("Enter D1: "))
+d2 = int(input("Enter D2: "))
+d3 = int(input("Enter D3: "))
+d4 = int(input("Enter D4: "))
+
+# Encoding
+r1 = c1 * d1
+r2 = c2 * d2
+r3 = c3 * d3
+r4 = c4 * d4
+
+# Combined signal sent through channel
+resultant_channel = r1 + r2 + r3 + r4
+
+print("\nEncoded Signals:")
+print("Signal from Station 1:", r1)
+print("Signal from Station 2:", r2)
+print("Signal from Station 3:", r3)
+print("Signal from Station 4:", r4)
+
+print("\nResultant Channel Signal:", resultant_channel)
+
+# Selecting station to decode
+channel = int(input("\nEnter station to listen to C1=1, C2=2, C3=3, C4=4: "))
+
+if channel == 1:
+    rc = c1
+elif channel == 2:
+    rc = c2
+elif channel == 3:
+    rc = c3
+elif channel == 4:
+    rc = c4
+else:
+    print("Invalid station selected!")
+    exit()
+
+# Decoding
+inner_product = resultant_channel * rc
+summation = np.sum(inner_product)
+data = summation / len(rc)
+
+print("\nDecoding Process:")
+print("Receiver Code:", rc)
+print("Inner Product:", inner_product)
+print("Sum of Inner Product:", summation)
+
+print("\nData bit sent by Station", channel, "is:", int(data))

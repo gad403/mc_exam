@@ -1,0 +1,57 @@
+clear all;
+close all;
+clc;
+
+N = 10^6;              % number of bits
+rng(100);              % random seed
+
+% Transmitter
+ip = rand(1,N) > 0.5;  % generate 0s and 1s
+s = 2*ip - 1;          % BPSK modulation: 0 -> -1, 1 -> +1
+
+% AWGN noise
+n = (1/sqrt(2)) * (randn(1,N) + 1i*randn(1,N));
+
+Eb_N0_dB = -3:10;      % Eb/N0 range in dB
+
+% Theoretical BER for BPSK in AWGN
+theoryBer = 0.5 * erfc(sqrt(10.^(Eb_N0_dB/10)));
+
+% ---------------- Rayleigh Channel Simulation ----------------
+h = (1/sqrt(2)) * (randn(1,N) + 1i*randn(1,N));  % Rayleigh fading channel
+
+for ii = 1:length(Eb_N0_dB)
+    
+    % Rayleigh faded signal + AWGN noise
+    y_rayleigh = h .* s + 10^(-Eb_N0_dB(ii)/20) * n;
+    
+    % Equalization at receiver
+    yEq = y_rayleigh ./ h;
+    
+    % Hard decision decoding
+    ipHat_rayleigh = real(yEq) > 0;
+    
+    % Error counting
+    nErr_rayleigh(ii) = sum(ip ~= ipHat_rayleigh);
+end
+
+simBer_rayleigh = nErr_rayleigh / N;
+
+% ---------------- Plotting ----------------
+close all;
+figure;
+
+% AWGN theoretical BER
+semilogy(Eb_N0_dB, theoryBer, 'b.-', 'LineWidth', 1.5);
+hold on;
+
+% Rayleigh simulated BER
+semilogy(Eb_N0_dB, simBer_rayleigh, 'r*-', 'LineWidth', 1.5);
+
+grid on;
+axis([-3 10 10^-5 0.5]);
+
+xlabel('Eb/No, dB');
+ylabel('Bit Error Rate');
+title('BER for BPSK Modulation');
+legend('AWGN Theory', 'Rayleigh Simulation');
