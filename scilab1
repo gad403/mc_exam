@@ -1,0 +1,52 @@
+clear;
+clc;
+clf();
+
+// Number of bits
+N = 10^6;
+
+// Random seed
+rand("seed",100);
+
+// Transmitter
+ip = rand(1,N) > 0.5;     // generate 0s and 1s
+s = 2*ip - 1;             // BPSK modulation
+
+// AWGN noise
+n = (1/sqrt(2)) * (rand(1,N,"normal") + %i*rand(1,N,"normal"));
+
+// Eb/N0 range in dB
+Eb_N0_dB = -3:10;
+
+// AWGN Simulation
+for ii = 1:length(Eb_N0_dB)
+
+    // Add noise
+    y = s + 10^(-Eb_N0_dB(ii)/20) * n;
+
+    // Receiver hard decision
+    ipHat = real(y) > 0;
+
+    // Count errors
+    nErr(ii) = sum(ip <> ipHat);
+
+end
+
+// Simulated BER
+simBer = nErr / N;
+
+// Theoretical BER
+theoryBer = 0.5 * erfc(sqrt(10.^(Eb_N0_dB/10)));
+
+// Plotting
+semilogy(Eb_N0_dB, theoryBer, 'b.-');
+xgrid();
+
+semilogy(Eb_N0_dB, simBer, 'mx-');
+
+legend(['Theory','Simulation']);
+
+xlabel('Eb/No, dB');
+ylabel('Bit Error Rate');
+
+title('BER Curve for BPSK Modulation in AWGN Channel');
